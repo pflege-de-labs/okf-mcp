@@ -1,0 +1,11 @@
+ingress:
+  enabled: true
+  className: nginx
+  tls:
+    - secretName: mcp-tls
+      hosts:
+        - mcp.example.com
+githubToken:
+  value: dummy
+commonLabels:
+  example.com/team: platform

@@ -1,0 +1,166 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/pflege-de-labs/okf-mcp
+  # Defaults to the chart appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Labels added to all resources, including pods (e.g. for policy exceptions).
+commonLabels: {}
+
+# okf-mcp command-line configuration.
+config:
+  # Tool-packs to enable (--packs).
+  packs:
+    - crossplane
+  # OKF bundles for the okf pack (--bundle name=source), keyed by bundle name.
+  # Source is a git URL (pin ?ref= to a commit) or a directory mounted via
+  # extraVolumes/extraVolumeMounts.
+  bundles: {}
+  #  crossplane: https://github.com/jkroepke/okf-crossplane-v2.git//catalog?ref=<commit>
+  #  platform: /bundles/platform
+  # Additional raw arguments appended to the command line.
+  extraArgs: []
+
+# GitHub token for the crossplane tool-pack (higher API rate limits).
+githubToken:
+  # Plain value; the chart creates a Secret for it.
+  value: ""
+  # Use an existing Secret instead; takes precedence over value.
+  existingSecret: ""
+  existingSecretKey: GITHUB_TOKEN
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  # Generated from the fullname template if empty.
+  name: ""
+
+# e.g. reloader.stakater.com/auto: "true" to restart on catalog ConfigMap changes.
+deploymentAnnotations: {}
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8000
+  annotations: {}
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+# Optional; useful when bundles are fetched from git before the server listens.
+startupProbe: {}
+#  httpGet:
+#    path: /healthz
+#    port: http
+#  periodSeconds: 5
+#  failureThreshold: 30
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: http
+  initialDelaySeconds: 2
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+# Git snapshot cache of the crossplane tool-pack, mounted at /cache.
+cache:
+  emptyDir:
+    sizeLimit: 1Gi
+
+ingress:
+  enabled: false
+  className: ""
+  # Streamable HTTP keeps long-lived connections; raise proxy timeouts if needed.
+  annotations: {}
+  hosts:
+    - host: mcp.example.com
+      paths:
+        - path: /mcp
+          pathType: Prefix
+        # landing page
+        - path: /
+          pathType: Exact
+  tls: []
+  #  - secretName: mcp-tls
+  #    hosts:
+  #      - mcp.example.com
+
+# Gateway API HTTPRoute (gateway.networking.k8s.io/v1).
+httpRoute:
+  enabled: false
+  annotations: {}
+  labels: {}
+  parentRefs:
+    - name: gateway
+      namespace: gateway-system
+      sectionName: https
+  hostnames: []
+  #  - mcp.example.com
+  # Rules without backendRefs are routed to this chart's Service.
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /mcp
+        # landing page
+        - path:
+            type: Exact
+            value: /
+
+# Size ephemeral-storage to cover the /cache and /tmp emptyDirs.
+resources: {}
+#  requests:
+#    cpu: 50m
+#    memory: 64Mi
+#    ephemeral-storage: 128Mi
+#  limits:
+#    memory: 256Mi
+#    ephemeral-storage: 1Gi
+
+extraEnv: []
+extraVolumes: []
+extraVolumeMounts: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Arbitrary manifests deployed alongside the release. Either a list or a map
+# (keys are ignored); items may be objects or strings, both rendered with tpl.
+extraObjects: []
+#  - apiVersion: v1
+#    kind: ConfigMap
+#    metadata:
+#      name: "{{ include \"mcp.fullname\" . }}-catalog"
+#    data: {}

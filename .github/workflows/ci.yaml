@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version: stable
+          check-latest: true
+      - name: Test
+        run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
+      - name: Enforce coverage threshold
+        env:
+          # TODO: raise to 75 once health, okfpack, toolpack and cmd have tests
+          MIN_COVERAGE: "60"
+        run: |
+          total=$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%", "", $3); print $3}')
+          echo "Total coverage: ${total}%"
+          awk -v t="$total" -v m="$MIN_COVERAGE" 'BEGIN { exit (t > m) ? 0 : 1 }' || { echo "Coverage must be above ${MIN_COVERAGE}%"; exit 1; }
+
+  govulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: golang/govulncheck-action@v1.1.0
+        with:
+          go-version-input: stable
+          check-latest: true
+
+  gosec:
+    # Disabled: gosec cannot load packages under Go 1.27.3, re-enable once https://github.com/securego/gosec/issues/1774 is resolved
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version: stable
+          check-latest: true
+      # gosec action image bundles an older Go than go.mod requires
+      - name: gosec
+        run: go run github.com/securego/gosec/v2/cmd/gosec@v2.29.0 ./...
+
+  cli-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version: stable
+          check-latest: true
+      - name: Generate man page and completions
+        run: make man completions
+      - name: Validate generated files
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zsh fish mandoc
+          mandoc -Tlint -Wwarning dist/okf-mcp.1
+          bash -n dist/okf-mcp.bash
+          zsh -n dist/_okf-mcp
+          fish --no-execute dist/okf-mcp.fish
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: okf-mcp-cli-docs
+          path: |
+            dist/okf-mcp.1
+            dist/okf-mcp.bash
+            dist/_okf-mcp
+            dist/okf-mcp.fish
+          if-no-files-found: error

@@ -1,0 +1,28 @@
+name: Chart
+
+on:
+  pull_request:
+    paths: ["charts/**"]
+  push:
+    branches: [main]
+    paths: ["charts/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: azure/setup-helm@v5.1.0
+      - name: Lint and render
+        run: |
+          helm lint --strict charts/mcp
+          helm template ci charts/mcp > /dev/null
+          for f in charts/mcp/ci/*.yaml; do
+            echo "::group::$f"
+            helm lint --strict charts/mcp -f "$f"
+            helm template ci charts/mcp -f "$f" > /dev/null
+            echo "::endgroup::"
+          done

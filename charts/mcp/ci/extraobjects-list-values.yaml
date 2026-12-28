@@ -1,0 +1,12 @@
+extraObjects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: '{{ include "mcp.fullname" . }}-catalog'
+    data:
+      release: "{{ .Release.Name }}"
+  - |
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: {{ .Release.Name }}-raw

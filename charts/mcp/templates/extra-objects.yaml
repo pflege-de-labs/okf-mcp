@@ -1,0 +1,8 @@
+{{- $objects := .Values.extraObjects }}
+{{- if kindIs "map" $objects }}
+{{- $objects = values $objects }}
+{{- end }}
+{{- range $objects }}
+---
+{{ if kindIs "string" . }}{{ tpl . $ | trim }}{{ else }}{{ tpl (toYaml .) $ | trim }}{{ end }}
+{{- end }}
