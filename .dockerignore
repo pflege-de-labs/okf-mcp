@@ -1,0 +1,8 @@
+.git
+.github
+charts
+*.test
+*.out
+coverage.*
+*.coverprofile
+profile.cov

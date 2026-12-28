@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>{{.Name}} {{.Version}}</title>
+<style>
+:root {
+  --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: #e7e5e4;
+  --panel: #ffffff; --code: #f5f5f4; --accent: #0f766e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c;
+    --panel: #292524; --code: #0c0a09; --accent: #5eead4;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.2rem; margin: 2.5rem 0 .75rem; }
+h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+p, li { color: var(--muted); }
+a { color: var(--accent); }
+code, pre { font: .9em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+.lead { margin: 0; }
+.endpoint { margin-top: 1.25rem; padding: .9rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.endpoint code { font-size: 1rem; }
+.table { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.note { font-size: .9rem; }
+.name code { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{.Name}} <small>{{.Version}}</small></h1>
+  <p class="lead">MCP server serving curated knowledge in Open Knowledge Format (OKF) and live Crossplane provider data.</p>
+  <div class="endpoint">MCP endpoint (Streamable HTTP, no authentication): <code>{{.Endpoint}}</code></div>
+
+  <h2>Hosted OKF bundles</h2>
+  {{- if .Bundles}}
+  <div class="table"><table>
+    <thead><tr><th>Bundle</th><th>Source</th><th>Version</th></tr></thead>
+    <tbody>
+    {{- range .Bundles}}
+      <tr>
+        <td class="name"><code>{{.Name}}</code></td>
+        <td>{{.Repo}}{{if .Subdir}} <span class="note">(<code>{{.Subdir}}</code>)</span>{{end}}</td>
+        <td>{{if .Ref}}<code title="{{.Ref}}">{{.ShortRef}}</code>{{else}}local directory{{end}}</td>
+      </tr>
+    {{- end}}
+    </tbody>
+  </table></div>
+  <p class="note">Concept ids start with the bundle name, e.g. <code>{{(index .Bundles 0).Name}}/…</code>. Bundles are loaded at startup.</p>
+  {{- else}}
+  <p>No OKF bundles are loaded.</p>
+  {{- end}}
+  <p class="note">Enabled tool-packs: {{range $i, $p := .Packs}}{{if $i}}, {{end}}<code>{{$p}}</code>{{end}}</p>
+
+  <h2>Use it with Claude Code</h2>
+  <h3>1. Add the MCP server</h3>
+  <pre><code>claude mcp add --transport http --scope user okf {{.Endpoint}}</code></pre>
+  <p><code>--scope user</code> makes it available in all projects. Check with <code>claude mcp list</code> or <code>/mcp</code> in a session.</p>
+
+  <h3>2. Install the skill</h3>
+  <p>The skill tells Claude when and how to use the server: start at the developer route, follow concept links, resolve provider versions and CRDs with the <code>crossplane</code> tools, and cite sources instead of guessing.</p>
+  <pre><code>claude plugin marketplace add pflege-de/mcp
+claude plugin install crossplane-v2-okf@pflege-de-mcp</code></pre>
+  <p>Restart running sessions or run <code>/reload-plugins</code>. The plugin contains only the skill and does not register the MCP server, so step 1 is still needed. Update later with <code>claude plugin marketplace update pflege-de-mcp</code> and <code>claude plugin update crossplane-v2-okf@pflege-de-mcp</code>.</p>
+
+  <h3>3. Ask</h3>
+  <ul>
+    <li>“Build a Crossplane v2 Composition for an S3 bucket with versioning and a namespaced XR API.”</li>
+    <li>“Which versions of provider-upjet-aws are available?”</li>
+  </ul>
+
+  <h2>Other clients</h2>
+  <p>VS Code (GitHub Copilot), in <code>.vscode/mcp.json</code>:</p>
+  <pre><code>{
+  "servers": {
+    "okf": { "type": "http", "url": "{{.Endpoint}}" }
+  }
+}</code></pre>
+  <p>Any MCP client with Streamable HTTP support works with the endpoint above.</p>
+
+  <p class="note">More: <a href="https://github.com/pflege-de-labs/okf-mcp/blob/main/docs/usage.md">usage</a>, <a href="https://github.com/pflege-de/mcp/blob/main/docs/crossplane-v2-okf.md">Crossplane v2 knowledge with Claude</a>, <a href="https://github.com/pflege-de-labs/okf-mcp/blob/main/docs/okf-bundles.md">adding OKF bundles</a>.</p>
+</main>
+</body>
+</html>

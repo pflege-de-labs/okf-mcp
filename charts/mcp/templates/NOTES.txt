@@ -1,0 +1,19 @@
+okf-mcp is serving the Model Context Protocol on /mcp (streamable HTTP).
+{{- if .Values.httpRoute.enabled }}
+
+Exposed via Gateway API HTTPRoute {{ include "mcp.fullname" . }}:
+{{- range .Values.httpRoute.hostnames }}
+  https://{{ . }}/mcp
+{{- end }}
+{{- end }}
+{{- if .Values.ingress.enabled }}
+
+Exposed via Ingress {{ include "mcp.fullname" . }}:
+{{- range $host := .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}/mcp
+{{- end }}
+{{- end }}
+
+Access in-cluster or via port-forward:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "mcp.fullname" . }} {{ .Values.service.port }}
+  curl http://localhost:{{ .Values.service.port }}/readyz

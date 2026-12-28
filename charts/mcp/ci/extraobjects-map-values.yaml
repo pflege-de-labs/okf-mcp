@@ -1,0 +1,27 @@
+extraObjects:
+  catalog:
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: '{{ include "mcp.fullname" . }}-catalog'
+config:
+  packs: [okf, crossplane]
+  bundles:
+    crossplane: https://github.com/jkroepke/okf-crossplane-v2.git//catalog?ref=15c708624a0a017be48a80ca690c76f3adac2fd5
+    platform: /bundles/platform
+startupProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 5
+  failureThreshold: 30
+extraVolumes:
+  - name: catalog
+    configMap:
+      name: rel-mcp-catalog
+extraVolumeMounts:
+  - name: catalog
+    mountPath: /bundles/platform
+    readOnly: true
+deploymentAnnotations:
+  reloader.stakater.com/auto: "true"
