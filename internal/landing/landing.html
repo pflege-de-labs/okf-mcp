@@ -76,9 +76,9 @@ th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: 
 
   <h3>2. Install the skill</h3>
   <p>The skill tells Claude when and how to use the server: start at the developer route, follow concept links, resolve provider versions and CRDs with the <code>crossplane</code> tools, and cite sources instead of guessing.</p>
-  <pre><code>claude plugin marketplace add pflege-de/mcp
-claude plugin install crossplane-v2-okf@pflege-de-mcp</code></pre>
-  <p>Restart running sessions or run <code>/reload-plugins</code>. The plugin contains only the skill and does not register the MCP server, so step 1 is still needed. Update later with <code>claude plugin marketplace update pflege-de-mcp</code> and <code>claude plugin update crossplane-v2-okf@pflege-de-mcp</code>.</p>
+  <pre><code>claude plugin marketplace add pflege-de-labs/okf-mcp
+claude plugin install crossplane-v2-okf@pflege-de-labs-okf-mcp</code></pre>
+  <p>Restart running sessions or run <code>/reload-plugins</code>. The plugin contains only the skill and does not register the MCP server, so step 1 is still needed. Update later with <code>claude plugin marketplace update pflege-de-labs-okf-mcp</code> and <code>claude plugin update crossplane-v2-okf@pflege-de-labs-okf-mcp</code>.</p>
 
   <h3>3. Ask</h3>
   <ul>
@@ -95,7 +95,7 @@ claude plugin install crossplane-v2-okf@pflege-de-mcp</code></pre>
 }</code></pre>
   <p>Any MCP client with Streamable HTTP support works with the endpoint above.</p>
 
-  <p class="note">More: <a href="https://github.com/pflege-de-labs/okf-mcp/blob/main/docs/usage.md">usage</a>, <a href="https://github.com/pflege-de/mcp/blob/main/docs/crossplane-v2-okf.md">Crossplane v2 knowledge with Claude</a>, <a href="https://github.com/pflege-de-labs/okf-mcp/blob/main/docs/okf-bundles.md">adding OKF bundles</a>.</p>
+  <p class="note">More: <a href="https://github.com/pflege-de-labs/okf-mcp/blob/main/docs/usage.md">usage</a>, <a href="https://github.com/pflege-de-labs/okf-mcp/blob/main/docs/okf-bundles.md">adding OKF bundles</a>.</p>
 </main>
 </body>
 </html>

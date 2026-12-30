@@ -32,7 +32,7 @@ func TestHandler(t *testing.T) {
 	body := rec.Body.String()
 	for _, want := range []string{
 		"v1.2.3", "https://mcp.example.com/mcp", "https://github.com/o/r.git", "catalog", `title="15c708624a0a017be48a80ca690c76f3adac2fd5">15c708624a0a<`,
-		"/bundles/local", "local directory", "crossplane-v2-okf@pflege-de-mcp",
+		"/bundles/local", "local directory", "crossplane-v2-okf@pflege-de-labs-okf-mcp",
 		"&lt;local&gt;", // names are escaped
 	} {
 		if !strings.Contains(body, want) {
