@@ -4,7 +4,7 @@ MCP server that gives AI assistants access to [Open Knowledge Format (OKF)](http
 
 ## Documentation
 
-- [Using the MCP server](docs/usage.md): client setup, tools, configuration
+- [Using the MCP server](docs/usage.md): client setup, Claude Code skill, tools, configuration
 - [Adding OKF bundles](docs/okf-bundles.md): document format and deployment with the Helm chart
 
 ## Container image

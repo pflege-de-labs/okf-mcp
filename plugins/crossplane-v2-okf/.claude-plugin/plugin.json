@@ -1,0 +1,14 @@
+{
+  "name": "crossplane-v2-okf",
+  "description": "Skill for building and reviewing Crossplane v2 Compositions with the OKF MCP server",
+  "author": {
+    "name": "pflege.de"
+  },
+  "homepage": "https://github.com/pflege-de-labs/okf-mcp/blob/main/docs/usage.md#claude-code-skill",
+  "repository": "https://github.com/pflege-de-labs/okf-mcp",
+  "keywords": [
+    "crossplane",
+    "okf",
+    "mcp"
+  ]
+}

@@ -27,6 +27,19 @@ Add `--scope user` to make it available in all projects, or `--scope project` to
 
 Check the connection with `claude mcp list`, or `/mcp` inside a session.
 
+#### Claude Code skill
+
+This repository is a Claude Code plugin marketplace named `pflege-de-labs-okf-mcp`. Its plugin `crossplane-v2-okf` tells Claude when and how to use the server for Crossplane v2 questions.
+
+```sh
+claude plugin marketplace add pflege-de-labs/okf-mcp
+claude plugin install crossplane-v2-okf@pflege-de-labs-okf-mcp
+```
+
+Restart running sessions, or run `/reload-plugins`. The plugin does not register the MCP server, so add the server as shown above.
+
+The skill needs both tool-packs and expects the [Crossplane v2 bundle](https://github.com/jkroepke/okf-crossplane-v2) under the name `crossplane`.
+
 ### VS Code (GitHub Copilot)
 
 Add to `.vscode/mcp.json` in a workspace, or to your user configuration via the command **MCP: Open User Configuration**:

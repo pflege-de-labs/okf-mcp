@@ -1,0 +1,16 @@
+{
+  "name": "pflege-de-labs-okf-mcp",
+  "description": "Claude Code skills for the OKF MCP server",
+  "owner": {
+    "name": "pflege.de"
+  },
+  "plugins": [
+    {
+      "name": "crossplane-v2-okf",
+      "source": "./plugins/crossplane-v2-okf",
+      "description": "Use the Crossplane v2 OKF knowledge bundle and provider tools of the OKF MCP server for Compositions, XRDs, providers, and functions",
+      "category": "development",
+      "tags": ["crossplane", "okf", "mcp"]
+    }
+  ]
+}
